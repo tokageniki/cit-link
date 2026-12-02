@@ -15,10 +15,17 @@ export default function Board({ initialCreate = false }: { initialCreate?: boole
   const [threads, setThreads] = useState<Thread[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(() => {
+    if (typeof window === "undefined" || initialCreate) return null;
+    return new URLSearchParams(window.location.search).get("thread");
+  });
   const [creating, setCreating] = useState(initialCreate);
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("すべて");
+  const [filter, setFilter] = useState(() => {
+    if (typeof window === "undefined") return "すべて";
+    const category = new URLSearchParams(window.location.search).get("category");
+    return category && (categories as readonly string[]).includes(category) ? category : "すべて";
+  });
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [replyDraft, setReplyDraft] = useState("");

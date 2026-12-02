@@ -83,23 +83,30 @@ export default function RecentPosts() {
   const replies = (thread: Thread) => Math.max(0, thread.posts.length - 1);
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1.25fr_1fr]">
+    <div className="grid items-start gap-8 lg:grid-cols-[1.25fr_1fr] lg:gap-10">
 
       {/* いちばん新しい投稿を大きく */}
       <Link
-        href="/board"
-        className="group flex min-h-[380px] flex-col rounded-[28px] bg-mist p-8 transition hover:bg-[#ececf0] md:p-10"
+        href={`/board?thread=${encodeURIComponent(featured.id)}`}
+        className="group flex min-h-[280px] flex-col rounded-[28px] bg-mist p-8 transition hover:bg-[#ececf0] md:p-10 lg:min-h-[320px]"
       >
-        <p className="text-sm font-semibold text-action">{featured.category}</p>
-        <h3 className="headline mt-3 line-clamp-3 text-3xl md:text-4xl">{featured.title}</h3>
-        <p className="mt-5 line-clamp-3 text-lg leading-relaxed text-subtle">
+        <div className="flex items-center gap-2.5">
+          <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-action">
+            {featured.category}
+          </span>
+          <span className="text-xs font-medium text-subtle">最新の投稿</span>
+        </div>
+        <h3 className="headline mt-4 line-clamp-3 text-2xl leading-[1.25] md:text-[28px]">
+          {featured.title}
+        </h3>
+        <p className="mt-4 line-clamp-3 text-base leading-relaxed text-ink/75 md:text-lg">
           {featured.posts[0]?.body || "投稿内容はありません。"}
         </p>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-8 text-sm text-subtle">
           <span>
             {featured.posts[0]?.name || "投稿者"} ・ {formatDate(featured.updatedAt)} ・ 返信 {replies(featured)} 件
           </span>
-          <span className="text-[15px] text-action group-hover:underline">続きを読む ›</span>
+          <span className="font-medium text-[15px] text-action group-hover:underline">続きを読む ›</span>
         </div>
       </Link>
 
@@ -108,14 +115,17 @@ export default function RecentPosts() {
         <ul className="self-start divide-y divide-black/10 border-y border-black/10">
           {rest.map((thread) => (
             <li key={thread.id}>
-              <Link href="/board" className="group flex items-center justify-between gap-6 py-6">
+              <Link
+                href={`/board?thread=${encodeURIComponent(thread.id)}`}
+                className="group flex items-center justify-between gap-6 py-5 sm:py-6"
+              >
                 <div className="min-w-0">
                   <p className="text-xs text-subtle">
                     <span className="font-semibold text-action">{thread.category}</span>
                     <span className="mx-2">・</span>
                     {formatDate(thread.updatedAt)}
                   </p>
-                  <h3 className="mt-1.5 line-clamp-2 text-lg font-semibold tracking-tight transition group-hover:text-action">
+                  <h3 className="mt-1.5 line-clamp-2 text-lg font-semibold leading-snug tracking-tight transition group-hover:text-action">
                     {thread.title}
                   </h3>
                   <p className="mt-1 text-sm text-subtle">返信 {replies(thread)} 件</p>
@@ -131,3 +141,4 @@ export default function RecentPosts() {
     </div>
   );
 }
+
