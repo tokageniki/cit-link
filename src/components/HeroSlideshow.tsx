@@ -9,9 +9,9 @@ import { Pause, Play } from "lucide-react";
 //   students-steps.jpg  … https://unsplash.com/photos/u_Jg3Wv7h4M
 //   students-laptop.jpg … https://unsplash.com/photos/2FPjlAyMQTA
 const SLIDES = [
-  { src: "/images/students-steps.jpg", position: "center 40%", label: "学生生活" },
-  { src: "/images/students-laptop.jpg", position: "center 65%", label: "勉強" },
-  { src: "/images/hero.jpg", position: "center", label: "キャンパス" },
+  { src: "/images/students-steps.jpg", position: "center 40%", label: "学年を越えた交流" },
+  { src: "/images/students-laptop.jpg", position: "center 65%", label: "授業・研究の学び合い" },
+  { src: "/images/hero.jpg", position: "center", label: "津田沼キャンパス" },
 ];
 
 const INTERVAL = 6000;
@@ -27,13 +27,16 @@ export default function HeroSlideshow() {
     return () => clearInterval(timer);
   }, [paused]);
 
+  const current = SLIDES[index];
+
   return (
-    <div>
+    <div role="region" aria-roledescription="carousel" aria-label="学生生活とキャンパスの写真">
       {/* 写真：角の丸い大きな枠の中で、フェードで切り替わり、表示中はゆっくり寄る */}
-      <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] bg-mist sm:aspect-[16/8]" aria-hidden="true">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] bg-mist sm:aspect-[16/8]">
         {SLIDES.map((slide, i) => (
           <div
             key={i}
+            aria-hidden="true"
             className={`absolute inset-0 transition-opacity duration-[1500ms] ease-in-out ${i === index ? "opacity-100" : "opacity-0"}`}
           >
             <div
@@ -47,6 +50,21 @@ export default function HeroSlideshow() {
             />
           </div>
         ))}
+
+        {/* 写真の文脈を伝える控えめなキャプション */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/45 via-black/15 to-transparent"
+        />
+        <div
+          aria-live="polite"
+          className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-black/45 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-md sm:bottom-5 sm:left-5"
+        >
+          <span>{current.label}</span>
+          <span className="text-white/65" aria-hidden="true">
+            {index + 1} / {SLIDES.length}
+          </span>
+        </div>
       </div>
 
       {/* 写真の説明と、切り替え・一時停止のボタン */}
@@ -75,3 +93,4 @@ export default function HeroSlideshow() {
     </div>
   );
 }
+

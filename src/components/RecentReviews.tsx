@@ -17,6 +17,38 @@ type ReviewPreview = {
 
 const PREVIEW_COUNT = 3;
 
+const DIFFICULTY_LEVEL: Record<string, number> = {
+  易しい: 1,
+  普通: 2,
+  難しい: 3,
+};
+
+const WORKLOAD_LEVEL: Record<string, number> = {
+  非常に少ない: 1,
+  少ない: 2,
+  普通: 3,
+  多い: 4,
+  非常に多い: 5,
+};
+
+function LevelMeter({ level, max }: { level: number; max: number }) {
+  const high = level >= max || (max === 5 && level >= 4);
+  const fillClass = high ? "bg-action" : level <= 1 ? "bg-ink/40" : "bg-ink/75";
+
+  return (
+    <div aria-hidden="true" className="mx-auto mt-2.5 flex items-center justify-center gap-1">
+      {Array.from({ length: max }, (_, i) => (
+        <span
+          key={i}
+          className={`h-1.5 rounded-full transition-colors ${max === 3 ? "w-5" : "w-3.5"} ${
+            i < level ? fillClass : "bg-black/10"
+          }`}
+        />
+      ))}
+    </div>
+  );
+}
+
 export default function RecentReviews() {
   const [reviews, setReviews] = useState<ReviewPreview[]>([]);
   const [helpfulCounts, setHelpfulCounts] = useState<Record<string, number>>({});
@@ -95,37 +127,57 @@ export default function RecentReviews() {
   return (
     // 製品の比較表のように、1枚の白い面を細い線で列に区切る
     <div className="grid overflow-hidden rounded-[28px] bg-white md:grid-cols-3 md:divide-x md:divide-black/10 max-md:divide-y max-md:divide-black/10">
-      {reviews.map((review) => (
-        <Link
-          key={review.id}
-          href="/reviews"
-          className="group flex flex-col items-center px-8 py-12 text-center transition hover:bg-mist/50"
-        >
-          <p className="text-sm text-subtle">{review.grade || "\u00a0"}</p>
-          <h3 className="headline mt-2 line-clamp-2 min-h-[2lh] text-2xl">{review.course_name}</h3>
-          <p className="mt-2 text-sm text-subtle">{review.professor}</p>
+      {reviews.map((review) => {
+        const diffLevel = DIFFICULTY_LEVEL[review.difficulty] ?? 0;
+        const workLevel = WORKLOAD_LEVEL[review.workload] ?? 0;
+        const diffHigh = diffLevel === 3;
+        const workHigh = workLevel >= 4;
 
-          {/* 難易度と負担を大きな文字で */}
-          <dl className="my-8 w-full space-y-6">
-            <div>
-              <dt className="text-xs text-subtle">難易度</dt>
-              <dd className="mt-1 text-3xl font-semibold tracking-tight">{review.difficulty}</dd>
+        return (
+          <Link
+            key={review.id}
+            href="/reviews"
+            className="group flex flex-col items-center px-7 py-10 text-center transition hover:bg-mist/50 md:px-8 md:py-11"
+          >
+            <p className="rounded-full bg-mist px-3 py-0.5 text-xs font-medium text-subtle">
+              {review.grade || "\u00a0"}
+            </p>
+            <div className="mt-3 flex items-center justify-center md:min-h-[2.4lh]">
+              <h3 className="headline line-clamp-2 text-[20px] leading-[1.3]">
+                {review.course_name}
+              </h3>
             </div>
-            <div className="mx-auto h-px w-10 bg-black/10" />
-            <div>
-              <dt className="text-xs text-subtle">負担</dt>
-              <dd className="mt-1 text-3xl font-semibold tracking-tight">{review.workload}</dd>
-            </div>
-          </dl>
+            <p className="mt-1.5 text-sm text-subtle">{review.professor}</p>
 
-          <p className="line-clamp-3 text-[15px] leading-relaxed text-subtle">「{review.comment}」</p>
+            {/* 難易度と負担を、ひと目で比較できるバーつきで表示 */}
+            <dl className="my-7 w-full space-y-5">
+              <div>
+                <dt className="text-xs text-subtle">難易度</dt>
+                <dd className={`mt-1 text-2xl font-semibold tracking-tight ${diffHigh ? "text-action" : "text-ink"}`}>
+                  {review.difficulty}
+                </dd>
+                {diffLevel > 0 && <LevelMeter level={diffLevel} max={3} />}
+              </div>
+              <div className="mx-auto h-px w-10 bg-black/10" />
+              <div>
+                <dt className="text-xs text-subtle">負担</dt>
+                <dd className={`mt-1 text-2xl font-semibold tracking-tight ${workHigh ? "text-action" : "text-ink"}`}>
+                  {review.workload}
+                </dd>
+                {workLevel > 0 && <LevelMeter level={workLevel} max={5} />}
+              </div>
+            </dl>
 
-          <p className="mt-auto pt-8 text-sm text-subtle">
-            参考になった {helpfulCounts[review.id] ?? 0}
-          </p>
-          <span className="mt-2 text-[15px] text-action group-hover:underline">読む ›</span>
-        </Link>
-      ))}
+            <p className="line-clamp-3 text-[15px] leading-relaxed text-ink/75">「{review.comment}」</p>
+
+            <p className="mt-auto pt-7 text-sm text-subtle">
+              参考になった {helpfulCounts[review.id] ?? 0}
+            </p>
+            <span className="mt-1.5 text-[15px] font-medium text-action group-hover:underline">読む ›</span>
+          </Link>
+        );
+      })}
     </div>
   );
 }
+
